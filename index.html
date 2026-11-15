@@ -1755,7 +1755,8 @@ function renderCard(){
   else if(m==='jp2ru'){
     document.getElementById('qhint').textContent='что это значит?';
     qq.className='qchar jpf';qq.style.fontFamily='';
-    qq.innerHTML=c.kanji?`<div>${c.kanji}</div><div style="font-family:'Noto Sans JP',sans-serif;font-size:calc(17px * var(--fs));font-weight:500;color:var(--text2);margin-top:8px;letter-spacing:-0.02em">${c.kana}</div>`:c.kana;
+    qq.innerHTML=c.kanji?`<div>${c.kanji}</div><div style="font-family:'Noto Sans JP',sans-serif;font-size:calc(17px * var(--fs));font-weight:500;color:var(--text2);margin-top:8px;letter-spacing:-0.02em">${c.kana}</div>`:c.kana
+    qq.insertAdjacentHTML('beforeend',`<button type="button" onclick="event.stopPropagation();sayWord('${c.kana}')" aria-label="озвучить" style="display:block;margin:10px auto 0;border:none;background:none;font-size:calc(22px * var(--fs));cursor:pointer;opacity:.75">🔊</button>`);
     const rp=st.pool.filter(x=>x.type==='word').map(x=>x.ru);
     renderOpts(c.ru,rp,v=>chkOpt(v,c.ru,c.kana+' = '+c.ru,'word:'+c.kana),false,true);
   }
@@ -1771,6 +1772,8 @@ function renderCard(){
   else if(m==='num2jp'){document.getElementById('qhint').textContent='напишите по-японски:';qq.className='qchar';qq.style.fontFamily='Inter,sans-serif';qq.textContent=c.num;renderInp(v=>chkInp(v,c.jp,c.ru||[],'nums:'+c.num));}
   else{document.getElementById('qhint').textContent='что это за число?';qq.className='qchar jpf';qq.style.fontFamily='';qq.textContent=c.jp.split('/')[0];renderInp(v=>chkInpNum(v,c.num,c.ru||[],c.jp,'nums:'+c.num));}
 }
+
+function sayWord(k){try{const h=Array.from(new TextEncoder().encode(k)).map(b=>b.toString(16).padStart(2,'0')).join('');new Audio('audio/'+h+'.m4a').play().catch(()=>{});}catch(e){}}
 
 function renderDraw(card){
   window._idk=null;
