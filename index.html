@@ -585,6 +585,38 @@ function ruReading(n){
 
 // ============ СЛОВА (Minna no Nihongo) ============
 // l = урок, k = кана, j = кандзи (если есть), r = перевод
+// Only entries with a special reading can become pronunciation questions.
+const COUNTER_SUFFIXES=['人','台','枚','回','分','時間','日','週間','か月','年'];
+const COUNTER_CARDS=[
+  ['один человек',1,'人','ひとり','いちにん'],
+  ['два человека',2,'人','ふたり','ににん'],
+  ['четыре человека',4,'人','よにん','よんにん'],
+  ['три автомобиля',3,'台'],['два компьютера',2,'台'],['одна машина',1,'台'],
+  ['три листа бумаги',3,'枚'],['две рубашки',2,'枚'],['пять тарелок',5,'枚'],
+  ['один раз',1,'回','いっかい','いちかい'],
+  ['пять раз',5,'回'],['шесть раз',6,'回','ろっかい','ろくかい'],
+  ['одна минута',1,'分','いっぷん','いちふん'],
+  ['три минуты',3,'分','さんぷん','さんふん'],
+  ['шесть минут',6,'分','ろっぷん','ろくふん'],
+  ['восемь минут',8,'分','はっぷん','はちふん'],
+  ['два часа',2,'時間'],['четыре часа',4,'時間','よじかん','よんじかん'],
+  ['девять часов',9,'時間','くじかん','きゅうじかん'],
+  ['один день',1,'日','いちにち','ついたち'],
+  ['первое число месяца',1,'日','ついたち','いちにち'],
+  ['два дня',2,'日','ふつか','ににち'],
+  ['восьмое число месяца',8,'日','ようか','はちにち'],
+  ['двадцатое число месяца',20,'日','はつか','にじゅうにち'],
+  ['одна неделя',1,'週間','いっしゅうかん','いちしゅうかん'],
+  ['две недели',2,'週間'],['три недели',3,'週間'],
+  ['один месяц',1,'か月','いっかげつ','いちかげつ'],
+  ['пять месяцев',5,'か月'],['шесть месяцев',6,'か月','ろっかげつ','ろくかげつ'],
+  ['один год',1,'年'],['четыре года',4,'年','よねん','よんねん'],['шесть лет',6,'年']
+].map(([ru,n,suffix,reading,trap])=>({type:'counter',ru,n,suffix,reading,trap}));
+function counterReadingOptions(card){
+  const others=COUNTER_CARDS.filter(c=>c.suffix===card.suffix&&c.reading&&c.reading!==card.reading&&c.reading!==card.trap);
+  return [card.trap,...shuffle(others).slice(0,2).map(c=>c.reading)];
+}
+
 const LESSONS=[{id:1,label:'урок 1'},{id:2,label:'урок 2'},{id:3,label:'урок 3'},{id:4,label:'урок 4'},{id:5,label:'урок 5'},{id:6,label:'урок 6'},{id:7,label:'урок 7'},{id:8,label:'урок 8'},{id:9,label:'урок 9'},{id:10,label:'урок 10'},{id:11,label:'урок 11'},{id:'dm',label:'дни недели и месяцы'}];
 const WORDS=[
   // ---- Урок 1 ----
@@ -704,12 +736,12 @@ const WORDS=[
   {l:3,k:'バンコク',j:'',r:'Бангкок'},
   {l:3,k:'ベルリン',j:'',r:'Берлин'},
   // ---- Урок 4 ----
-  {l:4,k:'おきます',j:'起きます',r:'вставать, просыпаться'},
-  {l:4,k:'ねます',j:'寝ます',r:'ложиться спать'},
-  {l:4,k:'はたらきます',j:'働きます',r:'работать'},
-  {l:4,k:'やすみます',j:'休みます',r:'отдыхать, брать выходной'},
-  {l:4,k:'べんきょうします',j:'勉強します',r:'заниматься, учиться'},
-  {l:4,k:'おわります',j:'終わります',r:'заканчиваться'},
+  {l:4,verb:true,k:'おきます',j:'起きます',r:'вставать, просыпаться'},
+  {l:4,verb:true,k:'ねます',j:'寝ます',r:'ложиться спать'},
+  {l:4,verb:true,k:'はたらきます',j:'働きます',r:'работать'},
+  {l:4,verb:true,k:'やすみます',j:'休みます',r:'отдыхать, брать выходной'},
+  {l:4,verb:true,k:'べんきょうします',j:'勉強します',r:'заниматься, учиться'},
+  {l:4,verb:true,k:'おわります',j:'終わります',r:'заканчиваться'},
   {l:4,k:'デパート',j:'',r:'универмаг'},
   {l:4,k:'ぎんこう',j:'銀行',r:'банк'},
   {l:4,k:'ゆうびんきょく',j:'郵便局',r:'почта, почтовое отделение'},
@@ -738,9 +770,9 @@ const WORDS=[
   {l:4,k:'まいばん',j:'毎晩',r:'каждый вечер'},
   {l:4,k:'まいにち',j:'毎日',r:'каждый день'},
   // ---- Урок 5 ----
-  {l:5,k:'いきます',j:'行きます',r:'идти, ехать'},
-  {l:5,k:'きます',j:'来ます',r:'приходить, приезжать'},
-  {l:5,k:'かえります',j:'帰ります',r:'возвращаться домой'},
+  {l:5,verb:true,k:'いきます',j:'行きます',r:'идти, ехать'},
+  {l:5,verb:true,k:'きます',j:'来ます',r:'приходить, приезжать'},
+  {l:5,verb:true,k:'かえります',j:'帰ります',r:'возвращаться домой'},
   {l:5,k:'がっこう',j:'学校',r:'школа'},
   {l:5,k:'スーパー',j:'',r:'супермаркет'},
   {l:5,k:'えき',j:'駅',r:'станция, вокзал'},
@@ -784,17 +816,17 @@ const WORDS=[
   {l:5,k:'いつ',j:'',r:'когда'},
   {l:5,k:'たんじょうび',j:'誕生日',r:'день рождения'},
   // ---- Урок 6 ----
-  {l:6,k:'たべます',j:'食べます',r:'есть, кушать'},
-  {l:6,k:'のみます',j:'飲みます',r:'пить'},
-  {l:6,k:'すいます',j:'吸います',r:'курить'},
-  {l:6,k:'みます',j:'見ます',r:'смотреть, видеть'},
-  {l:6,k:'ききます',j:'聞きます',r:'слушать, слышать'},
-  {l:6,k:'よみます',j:'読みます',r:'читать'},
-  {l:6,k:'かきます',j:'書きます',r:'писать, рисовать'},
-  {l:6,k:'かいます',j:'買います',r:'покупать'},
-  {l:6,k:'とります',j:'撮ります',r:'фотографировать'},
-  {l:6,k:'します',j:'',r:'делать'},
-  {l:6,k:'あいます',j:'会います',r:'встречаться'},
+  {l:6,verb:true,k:'たべます',j:'食べます',r:'есть, кушать'},
+  {l:6,verb:true,k:'のみます',j:'飲みます',r:'пить'},
+  {l:6,verb:true,k:'すいます',j:'吸います',r:'курить'},
+  {l:6,verb:true,k:'みます',j:'見ます',r:'смотреть, видеть'},
+  {l:6,verb:true,k:'ききます',j:'聞きます',r:'слушать, слышать'},
+  {l:6,verb:true,k:'よみます',j:'読みます',r:'читать'},
+  {l:6,verb:true,k:'かきます',j:'書きます',r:'писать, рисовать'},
+  {l:6,verb:true,k:'かいます',j:'買います',r:'покупать'},
+  {l:6,verb:true,k:'とります',j:'撮ります',r:'фотографировать'},
+  {l:6,verb:true,k:'します',j:'',r:'делать'},
+  {l:6,verb:true,k:'あいます',j:'会います',r:'встречаться'},
   {l:6,k:'ごはん',j:'',r:'еда, варёный рис'},
   {l:6,k:'あさごはん',j:'朝ごはん',r:'завтрак'},
   {l:6,k:'ひるごはん',j:'昼ごはん',r:'обед'},
@@ -829,15 +861,15 @@ const WORDS=[
   {l:6,k:'ときどき',j:'時々',r:'иногда'},
   {l:6,k:'それから',j:'',r:'потом, затем'},
   // ---- Урок 7 ----
-  {l:7,k:'きります',j:'切ります',r:'резать'},
-  {l:7,k:'おくります',j:'送ります',r:'отправлять'},
-  {l:7,k:'あげます',j:'',r:'дарить, давать'},
-  {l:7,k:'もらいます',j:'',r:'получать'},
-  {l:7,k:'かします',j:'貸します',r:'давать в долг'},
-  {l:7,k:'かります',j:'借ります',r:'брать в долг'},
-  {l:7,k:'おしえます',j:'教えます',r:'преподавать, учить кого-то'},
-  {l:7,k:'ならいます',j:'習います',r:'учиться у кого-то'},
-  {l:7,k:'かけます',j:'',r:'звонить (по телефону)'},
+  {l:7,verb:true,k:'きります',j:'切ります',r:'резать'},
+  {l:7,verb:true,k:'おくります',j:'送ります',r:'отправлять'},
+  {l:7,verb:true,k:'あげます',j:'',r:'дарить, давать'},
+  {l:7,verb:true,k:'もらいます',j:'',r:'получать'},
+  {l:7,verb:true,k:'かします',j:'貸します',r:'давать в долг'},
+  {l:7,verb:true,k:'かります',j:'借ります',r:'брать в долг'},
+  {l:7,verb:true,k:'おしえます',j:'教えます',r:'преподавать, учить кого-то'},
+  {l:7,verb:true,k:'ならいます',j:'習います',r:'учиться у кого-то'},
+  {l:7,verb:true,k:'かけます',j:'',r:'звонить (по телефону)'},
   {l:7,k:'て',j:'手',r:'рука, кисть'},
   {l:7,k:'はし',j:'',r:'палочки для еды'},
   {l:7,k:'スプーン',j:'',r:'ложка'},
@@ -915,8 +947,8 @@ const WORDS=[
   {l:8,k:'あまり',j:'',r:'не очень'},
   {l:8,k:'そして',j:'',r:'и ещё, к тому же'},
   // ---- Урок 9 ----
-  {l:9,k:'わかります',j:'',r:'понимать'},
-  {l:9,k:'あります',j:'',r:'иметь, быть (в наличии); находиться (о неодушевлённых предметах)'},
+  {l:9,verb:true,k:'わかります',j:'',r:'понимать'},
+  {l:9,verb:true,k:'あります',j:'',r:'иметь, быть (в наличии); находиться (о неодушевлённых предметах)'},
   {l:9,k:'すき',j:'好き',r:'любимый, нравиться'},
   {l:9,k:'きらい',j:'嫌い',r:'нелюбимый, противный'},
   {l:9,k:'じょうず',j:'上手',r:'умелый'},
@@ -961,7 +993,7 @@ const WORDS=[
   {l:9,k:'はやく',j:'早く',r:'рано; быстро'},
   {l:9,k:'どうして',j:'',r:'почему'},
   // ---- Урок 10 ----
-  {l:10,k:'います',j:'',r:'быть, находиться (об одушевлённых)'},
+  {l:10,verb:true,k:'います',j:'',r:'быть, находиться (об одушевлённых)'},
   {l:10,k:'いろいろ',j:'',r:'различный'},
   {l:10,k:'おとこのひと',j:'男の人',r:'мужчина'},
   {l:10,k:'おんなのひと',j:'女の人',r:'женщина'},
@@ -1004,7 +1036,7 @@ const WORDS=[
   {l:10,k:'あいだ',j:'間',r:'между'},
   {l:10,k:'～や～',j:'',r:'～ и ～ (и так далее)'},
   // ---- Урок 11 ----
-  {l:11,k:'かかります',j:'',r:'требоваться (о времени, деньгах)'},
+  {l:11,verb:true,k:'かかります',j:'',r:'требоваться (о времени, деньгах)'},
   {l:11,k:'ひとつ',j:'一つ',r:'один (предмет)'},
   {l:11,k:'ふたつ',j:'二つ',r:'два'},
   {l:11,k:'みっつ',j:'三つ',r:'три'},
@@ -1073,7 +1105,7 @@ const WORDS=[
   {l:'dm',k:'じゅうにがつ',j:'十二月',r:'декабрь'},
   {l:'dm',k:'なんがつ',j:'何月',r:'какой месяц?'}
 ];
-const KLESSONS=[{id:1,label:'урок 1'},{id:2,label:'урок 2'},{id:3,label:'урок 3'},{id:4,label:'урок 4'},{id:5,label:'урок 5'},{id:6,label:'урок 6'}];
+const KLESSONS=Array.from({length:9},(_,i)=>({id:i+1,label:'урок '+(i+1)}));
 const KANJI=[
   // ---- Урок 1 ----
   {l:1,c:'日',m:'солнце, день'},
@@ -1145,7 +1177,43 @@ const KANJI=[
   {l:6,c:'米',m:'рис, Америка'},
   {l:6,c:'貝',m:'ракушка, моллюск'},
   {l:6,c:'石',m:'камень'},
-  {l:6,c:'糸',m:'нить'}
+  {l:6,c:'糸',m:'нить'},
+  // ---- Урок 7 ----
+  {l:7,c:'花',m:'цветок'},
+  {l:7,c:'茶',m:'чай'},
+  {l:7,c:'肉',m:'мясо'},
+  {l:7,c:'文',m:'литература, текст'},
+  {l:7,c:'字',m:'буква, иероглиф'},
+  {l:7,c:'物',m:'вещь'},
+  {l:7,c:'牛',m:'корова, бык'},
+  {l:7,c:'馬',m:'лошадь'},
+  {l:7,c:'鳥',m:'птица'},
+  {l:7,c:'魚',m:'рыба'},
+
+  // ---- Урок 8 ----
+  {l:8,c:'新',m:'новый'},
+  {l:8,c:'古',m:'старый'},
+  {l:8,c:'長',m:'длинный'},
+  {l:8,c:'短',m:'короткий'},
+  {l:8,c:'高',m:'высокий, дорогой'},
+  {l:8,c:'安',m:'дешёвый'},
+  {l:8,c:'低',m:'низкий'},
+  {l:8,c:'暗',m:'тёмный'},
+  {l:8,c:'多',m:'много'},
+  {l:8,c:'少',m:'мало'},
+
+  // ---- Урок 9 ----
+  {l:9,c:'行',m:'идти'},
+  {l:9,c:'来',m:'приходить'},
+  {l:9,c:'帰',m:'возвращаться'},
+  {l:9,c:'食',m:'еда, есть'},
+  {l:9,c:'飲',m:'пить'},
+  {l:9,c:'見',m:'видеть'},
+  {l:9,c:'聞',m:'слышать'},
+  {l:9,c:'読',m:'читать'},
+  {l:9,c:'書',m:'писать'},
+  {l:9,c:'話',m:'говорить'},
+  {l:9,c:'買',m:'покупать'}
 ];
 const KANA_SETS=[{id:'hira',label:'хирагана'},{id:'kata',label:'катакана'}];
 
@@ -1231,7 +1299,7 @@ function getCharStat(topic,ch){const d=ld();const k=topic+':'+ch;if(!d.cs[k])ret
 function bHP(g){let p=[];(g&&g.length?H.filter(r=>g.includes(r.row)):H).forEach(r=>r.chars.forEach(c=>p.push({type:'hira',char:c[0],sound:c[1]})));return p;}
 function bKP(g){let p=[];(g&&g.length?KA.filter(r=>g.includes(r.row)):KA).forEach(r=>r.chars.forEach(c=>p.push({type:'kata',char:c[0],sound:c[1]})));return p;}
 
-let st={topic:null,modes:[],groups:[],kanaSets:['hira'],lessons:[1],klessons:[1],slen:15,infinite:false,numLo:0,numHi:1,pool:[],cards:[],idx:0,ok:0,fail:0,mistakes:[],answered:false,streak:0,bestStreak:0,totalShown:0};
+let st={topic:null,modes:[],groups:[],kanaSets:['hira'],verbsOnly:false,counters:false,lessons:[1],klessons:[1],slen:15,infinite:false,numLo:0,numHi:1,pool:[],cards:[],idx:0,ok:0,fail:0,mistakes:[],answered:false,streak:0,bestStreak:0,totalShown:0};
 let ctab='train';
 
 const showScreen=id=>{
@@ -1430,17 +1498,23 @@ function togSet(id){
 }
 function curLessonDefs(){return st.topic==='kanji'?KLESSONS:LESSONS;}
 function curLessons(){return st.topic==='kanji'?st.klessons:st.lessons;}
+function toggleVerbs(){
+  st.verbsOnly=!st.verbsOnly;
+  if(st.verbsOnly)st.lessons=[];
+  else if(!st.lessons.length)st.lessons=[LESSONS[0].id];
+  renderCfg();
+}
 function togLesson(l){
   const a=curLessons();
   const i=a.indexOf(l);
-  if(i>=0){if(a.length===1)return;a.splice(i,1);}
+  if(i>=0){if(a.length===1&&!(st.topic==='words'&&st.verbsOnly))return;a.splice(i,1);}
   else a.push(l);
   renderCfg();
 }
 function toggleAllLessons(){
   const defs=curLessonDefs(),a=curLessons();
   const allOn=defs.every(l=>a.includes(l.id));
-  const next=allOn?[defs[0].id]:defs.map(l=>l.id);
+  const next=allOn?(st.topic==='words'&&st.verbsOnly?[]:[defs[0].id]):defs.map(l=>l.id);
   if(st.topic==='kanji')st.klessons=next;else st.lessons=next;
   renderCfg();
 }
@@ -1559,6 +1633,13 @@ function renderCfg(){
     const allLes=defs.every(l=>cur.includes(l.id));
     document.getElementById('sets-all-btn').textContent=allLes?'✓ всё':'выбрать всё';
     stg.innerHTML=defs.map(l=>`<span class="gtag${cur.includes(l.id)?' on':''}" onclick="togLesson(${typeof l.id==='number'?l.id:`'${l.id}'`})">${l.label}</span>`).join('');
+    if(st.topic==='words'){
+      stg.insertAdjacentHTML('beforeend',`<button type="button" class="gtag${st.verbsOnly?' on':''}" aria-pressed="${st.verbsOnly}" onclick="toggleVerbs()">Глаголы</button>`);
+    }
+  } else if(st.topic==='nums'){
+    ss.style.display='block';
+    document.getElementById('sets-label').textContent='что тренируем?';
+    stg.innerHTML=['Числа','Счётные суффиксы'].map((label,i)=>`<button type="button" class="gtag${st.counters===Boolean(i)?' on':''}" aria-pressed="${st.counters===Boolean(i)}" onclick="st.counters=${Boolean(i)};renderCfg()">${label}</button>`).join('');
   } else ss.style.display='none';
 
   // --- секция знаков ---
@@ -1571,7 +1652,10 @@ function renderCfg(){
   updateAllBtn();
 
   const nds=document.getElementById('num-diff-section');
-  if(st.topic==='nums'||st.topic==='mix'){
+  const counterPractice=st.topic==='nums'&&st.counters;
+  document.getElementById('mode-label').style.display=counterPractice?'none':'flex';
+  document.getElementById('mcards').style.display=counterPractice?'none':'flex';
+  if((st.topic==='nums'&&!counterPractice)||st.topic==='mix'){
     nds.style.display='block';
     numRangeInit();renderNumRange();
   } else {
@@ -1606,7 +1690,7 @@ function buildPool(){
   }
   else if(st.topic==='words'){
     const ls=st.lessons.length?st.lessons:LESSONS.map(l=>l.id);
-    pool=WORDS.filter(x=>ls.includes(x.l)).map(x=>({type:'word',kana:x.k,kanji:x.j||'',ru:x.r,l:x.l}));
+    pool=WORDS.filter(x=>ls.includes(x.l)&&(!st.verbsOnly||x.verb)).map(x=>({type:'word',kana:x.k,kanji:x.j||'',ru:x.r,l:x.l}));
     if(wo){const w=weakChars('word',200).map(x=>x.char);if(w.length)pool=pool.filter(p=>w.includes(p.kana));}
   }
   else if(st.topic==='kanji'){
@@ -1614,7 +1698,7 @@ function buildPool(){
     pool=KANJI.filter(x=>ls.includes(x.l)).map(x=>({type:'kanji',kanji:x.c,mean:x.m,l:x.l}));
     if(wo){const w=weakChars('kanji',200).map(x=>x.char);if(w.length)pool=pool.filter(p=>w.includes(p.kanji));}
   }
-  else if(st.topic==='nums'){pool=buildNumPool(NUM_STOPS[st.numLo],NUM_STOPS[st.numHi]);}
+  else if(st.topic==='nums'){pool=st.counters?COUNTER_CARDS:buildNumPool(NUM_STOPS[st.numLo],NUM_STOPS[st.numHi]);}
   else if(st.topic==='mix'){const inc=st.groups.length?st.groups:['Хирагана','Катакана','Цифры'];if(inc.includes('Хирагана'))pool=[...pool,...bHP([])];if(inc.includes('Катакана'))pool=[...pool,...bKP([])];if(inc.includes('Цифры'))pool=[...pool,...buildNumPool(NUM_STOPS[st.numLo],NUM_STOPS[st.numHi])];}
   // If only 'draw' is selected, filter pool to only drawable chars
   if(st.modes.length===1&&st.modes[0]==='draw'){
@@ -1626,7 +1710,7 @@ const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 
 function startSprint(){
   if(!st.topic||!st.modes.length)return;
-  st.pool=buildPool();if(!st.pool.length){alert('Нет карточек!');return;}
+  st.pool=buildPool();if(!st.pool.length){alert(st.topic==='words'&&st.verbsOnly?'По выбранным урокам и фильтрам нет глаголов. Попробуй выбрать все уроки.':'Нет карточек!');return;}
   st.infinite=document.getElementById('inf-mode').checked;
   if(st.infinite){
     st.cards=shuffle(st.pool);
@@ -1656,6 +1740,7 @@ function startSprint(){
 }
 function sameCard(a,b){
   if(!a||!b)return false;
+  if(a.type==='counter'&&b.type==='counter')return a.ru===b.ru;
   if(a.kana&&b.kana)return a.kana===b.kana;
   if(a.char&&b.char)return a.char===b.char;
   if(a.num!=null&&b.num!=null)return a.num===b.num;
@@ -1685,6 +1770,13 @@ function toggleAllModes(){
 function updateStreak(){const el=document.getElementById('streak-el');if(st.streak>=3){el.style.display='inline-flex';document.getElementById('streak-num').textContent=st.streak;}else el.style.display='none';}
 function getDist(cor,pool){return[...new Set(pool.filter(v=>v!==cor))].sort(()=>Math.random()-.5).slice(0,3);}
 
+function wordOptions(){
+  if(st.verbsOnly&&st.pool.length<4){
+    return WORDS.filter(w=>w.verb).map(w=>({kana:w.k,kanji:w.j,ru:w.r}));
+  }
+  return st.pool;
+}
+
 function getModeForCard(c){
   const fmtModes=st.modes.filter(m=>m.startsWith('fmt_'));
   const fmt=fmtModes.length>1
@@ -1692,6 +1784,7 @@ function getModeForCard(c){
     :(fmtModes[0]||'fmt_multi');
   const isHardMode=fmt==='fmt_type';
 
+  if(c.type==='counter')return 'counter';
   if(c.type==='kanji'){
     const valid=st.modes.filter(m=>m==='k2mean'||m==='mean2k');
     return valid.length?valid[Math.floor(Math.random()*valid.length)]:'k2mean';
@@ -1728,7 +1821,15 @@ function renderCard(){
   st.answered=false;
   const m=getModeForCard(c);const qq=document.getElementById('qq');qq.style.wordBreak='';
   const sp=st.cards.map(x=>x.sound).filter(Boolean);const cp=st.cards.map(x=>x.char).filter(Boolean);
-  if(m==='char2sound'){
+  if(m==='counter'){
+    const reading=Boolean(c.reading)&&Math.random()<0.5;
+    const answer=reading?c.reading:c.n+c.suffix;
+    const options=reading?counterReadingOptions(c):COUNTER_SUFFIXES.map(suffix=>c.n+suffix);
+    document.getElementById('qhint').textContent=reading?'выберите чтение':'выберите число со счётным суффиксом';
+    qq.className='qread';qq.style.fontFamily='';qq.style.wordBreak='normal';qq.textContent=c.ru;
+    renderOpts(answer,options,v=>chkOpt(v,answer,c.ru,'counter:'+c.ru+(reading?' (чтение)':'')),true);
+  }
+  else if(m==='char2sound'){
     document.getElementById('qhint').textContent='как читается?';
     qq.className='qchar jpf';qq.style.fontFamily='';qq.textContent=c.char;
     renderOpts(c.sound,sp,v=>chkOpt(v,c.sound,c.char+' = '+c.sound,(c.type||st.topic)+':'+c.char),false);
@@ -1757,13 +1858,13 @@ function renderCard(){
     qq.className='qchar jpf';qq.style.fontFamily='';
     qq.innerHTML=c.kanji?`<div>${c.kanji}</div><div style="font-family:'Noto Sans JP',sans-serif;font-size:calc(17px * var(--fs));font-weight:500;color:var(--text2);margin-top:8px;letter-spacing:-0.02em">${c.kana}</div>`:c.kana
     qq.insertAdjacentHTML('beforeend',`<button type="button" onclick="event.stopPropagation();sayWord('${c.kana}')" aria-label="озвучить" style="display:block;margin:10px auto 0;border:none;background:none;font-size:calc(22px * var(--fs));cursor:pointer;opacity:.75">🔊</button>`);
-    const rp=st.pool.filter(x=>x.type==='word').map(x=>x.ru);
+    const rp=wordOptions().map(x=>x.ru);
     renderOpts(c.ru,rp,v=>chkOpt(v,c.ru,c.kana+' = '+c.ru,'word:'+c.kana),false,true);
   }
   else if(m==='ru2jp'){
     document.getElementById('qhint').textContent='как это по-японски?';
     qq.className='qread';qq.style.fontFamily='Inter,sans-serif';qq.style.wordBreak='normal';qq.textContent=c.ru;
-    const wlist=st.pool.filter(x=>x.type==='word');
+    const wlist=wordOptions();
     const kp=wlist.map(x=>x.kana);
     const kmap={};wlist.forEach(x=>{kmap[x.kana]=x.kanji});
     const lab=k=>kmap[k]?`<div>${kmap[k]}</div><div class="osub">${k}</div>`:`<div>${k}</div>`;
@@ -2068,7 +2169,7 @@ function chkInpNum(val,correctNum,extras,jpShown,key){
 function nextCard(){st.idx++;if(!st.infinite&&st.idx>=st.cards.length){showResults();return;}renderCard();}
 
 function showResults(){
-  recSprint(st.topic,st.modes,st.ok,st.fail,st.bestStreak);
+  recSprint(st.topic,st.topic==='nums'&&st.counters?['счётные суффиксы']:st.modes,st.ok,st.fail,st.bestStreak);
   const tot=st.ok+st.fail,pct=tot?Math.round(st.ok/tot*100):0;if(tot)sfxFinish(pct);
   document.getElementById('rc').textContent=st.ok;document.getElementById('rw').textContent=st.fail;document.getElementById('rp').textContent=pct+'%';document.getElementById('rbest').textContent=st.bestStreak;
   const ml=document.getElementById('mlist');
@@ -2084,6 +2185,7 @@ function showResults(){
       let main,sub='';
       if(q.type==='kanji'){ if(askedJP){main=q.kanji;} else {main=q.mean;} }
       else if(q.type==='word'){ if(askedJP){main=q.kanji||q.kana;sub=q.kanji?q.kana:'';} else {main=q.ru;} }
+      else if(q.type==='counter'){main=q.ru;}
       else if(q.char){ if(askedJP){main=q.char;} else {main=q.sound;} }
       else if(q.jp){ if(askedJP){main=q.jp.split('/')[0];sub=q.num;} else {main=q.num;} }
       else {main=q.num;}
